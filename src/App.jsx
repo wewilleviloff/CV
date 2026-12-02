@@ -52,7 +52,7 @@ function Icon({ name, size = 18 }) {
     send: <><path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" /></>,
     phone: <path d="M5 3h3l2 5-2 2a16 16 0 0 0 6 6l2-2 5 2v3a2 2 0 0 1-2 2C10 21 3 14 3 5a2 2 0 0 1 2-2Z" />,
     pin: <><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></>,
-    download: <><path d="M12 3v12m-5-5 5 5 5-5" /><path d="M5 17v4h14v-4" /></>,
+    download: <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6" /><path d="M12 11v6m-3-3 3 3 3-3" /></>,
     check: <path d="m5 12 4 4L19 6" />,
     code: <><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-3-11-2 14" /></>,
     clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
@@ -73,9 +73,9 @@ function ThemeToggle({ theme, onToggle }) {
   );
 }
 
-function SectionHeading({ eyebrow, title, id, aside }) {
+function SectionHeading({ eyebrow, title, aside }) {
   return (
-    <div className="section-heading" id={id}>
+    <div className="section-heading">
       <div>
         <div className="eyebrow">{eyebrow}</div>
         <h2>{title}</h2>
@@ -147,6 +147,84 @@ export default function App() {
     }
   }, [theme]);
 
+  useEffect(() => {
+    let pendingTargetId = null;
+    let settleTimer = null;
+    let highlightTimer = null;
+    let highlightedElement = null;
+
+    const flashTarget = () => {
+      if (!pendingTargetId) return;
+      window.clearTimeout(settleTimer);
+
+      const target = document.getElementById(pendingTargetId);
+      pendingTargetId = null;
+      if (!target?.classList.contains('anchor-target')) return;
+
+      if (highlightedElement) highlightedElement.classList.remove('anchor-highlight');
+      window.clearTimeout(highlightTimer);
+      target.classList.remove('anchor-highlight');
+      void target.offsetWidth;
+      target.classList.add('anchor-highlight');
+      highlightedElement = target;
+      highlightTimer = window.setTimeout(() => {
+        target.classList.remove('anchor-highlight');
+        if (highlightedElement === target) highlightedElement = null;
+      }, 1200);
+    };
+
+    const scheduleHighlight = () => {
+      if (!pendingTargetId) return;
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(flashTarget, 180);
+    };
+
+    const handleAnchorClick = (event) => {
+      const anchor = event.target instanceof Element
+        ? event.target.closest('a[href^="#"]')
+        : null;
+      const rawId = anchor?.getAttribute('href')?.slice(1);
+      if (!rawId) return;
+
+      try {
+        pendingTargetId = decodeURIComponent(rawId);
+      } catch {
+        pendingTargetId = rawId;
+      }
+      scheduleHighlight();
+    };
+
+    const handleHashChange = () => {
+      const rawId = window.location.hash.slice(1);
+      if (!rawId) return;
+      try {
+        pendingTargetId = decodeURIComponent(rawId);
+      } catch {
+        pendingTargetId = rawId;
+      }
+      scheduleHighlight();
+    };
+
+    document.addEventListener('click', handleAnchorClick);
+    window.addEventListener('scroll', scheduleHighlight, { passive: true });
+    window.addEventListener('scrollend', flashTarget);
+    window.addEventListener('hashchange', handleHashChange);
+
+    if (window.location.hash) {
+      handleHashChange();
+    }
+
+    return () => {
+      document.removeEventListener('click', handleAnchorClick);
+      window.removeEventListener('scroll', scheduleHighlight);
+      window.removeEventListener('scrollend', flashTarget);
+      window.removeEventListener('hashchange', handleHashChange);
+      window.clearTimeout(settleTimer);
+      window.clearTimeout(highlightTimer);
+      if (highlightedElement) highlightedElement.classList.remove('anchor-highlight');
+    };
+  }, []);
+
   const toggleTheme = () => setTheme((current) => current === 'dark' ? 'light' : 'dark');
   const printPage = () => window.print();
 
@@ -167,7 +245,7 @@ export default function App() {
           <a href="#contact">Контакты</a>
         </nav>
         <div className="top-actions">
-          <button className="print-button" type="button" onClick={printPage} title="Сохранить страницу в PDF">
+          <button className="print-button" type="button" onClick={printPage} title="Сохранить страницу в PDF" aria-label="Сохранить резюме в PDF">
             <Icon name="download" size={16} /><span>PDF</span>
           </button>
           <ThemeToggle theme={theme} onToggle={toggleTheme} />
@@ -197,10 +275,13 @@ export default function App() {
               <div className="avatar-copy"><strong>Frontend Developer</strong><span>React ecosystem</span></div>
             </div>
             <div className="panel-divider" />
-            <div className="stats-row">
-              <div className="stat"><strong>6<span>+</span></strong><small>лет коммерческого<br />опыта</small></div>
-              <div className="stat"><strong>80</strong><small>Python-парсеров<br />для Ozon</small></div>
-              <div className="stat"><strong>3</strong><small>продуктовые<br />команды</small></div>
+            <div className="companies-block">
+              <div className="companies-heading"><span>COMPANIES</span><small>ПРОФЕССИОНАЛЬНЫЙ ОПЫТ</small></div>
+              <div className="companies-list">
+                <span className="company-chip company-ozon">OZON</span>
+                <span className="company-chip company-myoffice">MyOffice</span>
+                <span className="company-chip company-roistat">Roistat</span>
+              </div>
             </div>
             <div className="panel-foot"><span>FOCUS</span><TagList items={['React', 'TypeScript', 'FSD']} accent /></div>
             <div className="panel-corner">01 / 04</div>
@@ -213,8 +294,8 @@ export default function App() {
         </section>
 
         <section className="content-layout section-wrap">
-          <div className="main-column">
-            <SectionHeading eyebrow="01 / PROFESSIONAL EXPERIENCE" title="Опыт работы" id="experience" aside="2019 — 2025" />
+          <div className="main-column anchor-target" id="experience">
+            <SectionHeading eyebrow="01 / PROFESSIONAL EXPERIENCE" title="Опыт работы" aside="2019 — 2025" />
 
             <div className="timeline">
               <ExperienceCard
@@ -311,8 +392,8 @@ export default function App() {
           </div>
 
           <aside className="side-column">
-            <section className="side-card skills-card">
-              <SectionHeading eyebrow="02 / TOOLKIT" title="Технический стек" id="stack" />
+            <section className="side-card skills-card anchor-target" id="stack">
+              <SectionHeading eyebrow="02 / TOOLKIT" title="Технический стек" />
               <div className="skill-groups">
                 {skillGroups.map((group) => (
                   <div className="skill-group" key={group.label}>
@@ -323,7 +404,7 @@ export default function App() {
               </div>
             </section>
 
-            <section className="side-card about-card" id="about">
+            <section className="side-card about-card anchor-target" id="about">
               <SectionHeading eyebrow="03 / WORK STYLE" title="Как работаю" />
               <p className="side-intro">Включаюсь не только в реализацию, но и в проработку решения: от исследования задачи до архитектуры и документации.</p>
               <ul className="approach-list">{approach.map((item) => <li key={item}><span><Icon name="check" size={13} /></span>{item}</li>)}</ul>
@@ -346,7 +427,7 @@ export default function App() {
           </aside>
         </section>
 
-        <section className="contact-section section-wrap" id="contact">
+        <section className="contact-section section-wrap anchor-target" id="contact">
           <div className="contact-main">
             <div className="eyebrow">05 / GET IN TOUCH</div>
             <h2>Давайте обсудим<br /><span>вашу следующую задачу.</span></h2>
