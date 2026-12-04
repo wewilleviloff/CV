@@ -243,7 +243,7 @@ export default function Page() {
             <Separator orientation="horizontal" />
             <div className="hero-fact">
               <strong>3</strong>
-              <span>продуктовые<br />команды</span>
+              <span>компании</span>
             </div>
           </div>
         </div>
