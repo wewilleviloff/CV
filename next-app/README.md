@@ -1,21 +1,43 @@
-# Next.js template
+# Alexander Evmenov — CV Portfolio
 
-This is a Next.js template with shadcn/ui.
+Персональная CV-страница на Next.js 16, React 19 и shadcn/ui.
 
-## Adding components
-
-To add components to your app, run the following command:
+## Локальный запуск
 
 ```bash
-npx shadcn@latest add button
+npm ci
+npm run dev
 ```
 
-This will place the ui components in the `components` directory.
+Откройте http://localhost:3000.
 
-## Using components
+## Проверка и production-сборка
 
-To use the components in your app, import them as follows:
-
-```tsx
-import { Button } from "@/components/ui/button";
+```bash
+npm run typecheck
+npm run build
 ```
+
+Проект использует Next.js static export (output: export) и публикуется через GitHub Pages.
+
+## Стек
+
+- Next.js App Router, React 19, TypeScript
+- shadcn/ui preset b7n0zxHw0G — Base UI, base-lyra, Tailwind CSS v4
+- Lucide icons, next-themes
+- CSS custom properties, Flexbox, responsive layouts
+- Светлая и тёмная темы
+- Static export для GitHub Pages
+
+## Содержание
+
+Основной опыт — Новые облачные технологии (МойОфис / Mailion), Roistat и Ozon.
+Главные проекты и достижения вынесены на первый план; дополнительные задачи
+раскрываются по требованию. Технический стек, образование и языки находятся
+в нижних разделах.
+
+## Публикация
+
+GitHub Actions автоматически собирает next-app/out и отправляет его в GitHub Pages.
+
+Публичная страница: https://wewilleviloff.github.io/CV/
