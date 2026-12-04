@@ -1,0 +1,48 @@
+name: Bootstrap Next.js CV with shadcn/ui
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/bootstrap-next.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  scaffold:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install shadcn/ui agent skill
+        run: npx --yes skills add shadcn/ui --yes
+
+      - name: Scaffold Next.js app with the supplied shadcn preset
+        run: npx --yes shadcn@latest init --preset b7n0zxHw0G --template next --name next-app --yes --no-monorepo
+
+      - name: Install required shadcn components
+        working-directory: next-app
+        run: npx --yes shadcn@latest add button badge card separator avatar --yes
+
+      - name: Verify scaffold build
+        working-directory: next-app
+        run: |
+          npm install
+          npm run build
+
+      - name: Commit scaffold and installed skill
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .agents next-app
+          git commit -m "Scaffold Next.js CV with shadcn/ui preset"
+          git push origin HEAD:main
