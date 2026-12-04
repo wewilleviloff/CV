@@ -43,8 +43,10 @@ jobs:
         working-directory: next-app
         run: |
           echo "=== Next.js documentation files ==="
-          find node_modules/next/dist/docs -type f \\( -name 'static-exports.md' -o -name 'basePath.md' -o -name 'assetPrefix.md' -o -name 'output.md' \\) -print -exec sed -n '1,180p' {} \\;
-
+          find node_modules/next/dist/docs -name '*.md' | grep -E 'static-exports|basePath|assetPrefix|output\\.md' | while IFS= read -r file; do
+            echo "=== $file ==="
+            sed -n '1,100p' "$file"
+          done
       - name: Typecheck
         working-directory: next-app
         run: npm run typecheck
