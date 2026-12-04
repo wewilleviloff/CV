@@ -27,15 +27,19 @@ jobs:
         run: npx --yes skills add shadcn/ui --yes
 
       - name: Scaffold Next.js app with the supplied shadcn preset
-        run: npx --yes shadcn@latest init --preset b7n0zxHw0G --template next --name next-app --yes --no-monorepo
+        run: |
+          cd "$RUNNER_TEMP"
+          npx --yes shadcn@latest init --preset b7n0zxHw0G --template next --name cv-next --yes --no-monorepo
 
       - name: Install required shadcn components
-        working-directory: next-app
+        working-directory: ${{ runner.temp }}/cv-next
         run: npx --yes shadcn@latest add button badge card separator avatar --yes
 
-      - name: Verify scaffold build
-        working-directory: next-app
+      - name: Copy scaffold into the repository and verify build
         run: |
+          mkdir -p next-app
+          cp -a "$RUNNER_TEMP/cv-next/." next-app/
+          cd next-app
           npm install
           npm run build
 
