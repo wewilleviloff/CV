@@ -463,41 +463,48 @@
 }
 
 .companies-section {
-  display: flex;
+  display: grid;
+  grid-template-columns: 165px minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
-  gap: 28px;
+  gap: 32px;
   padding-block: 24px 32px;
 }
 
 .companies-kicker {
-  flex: 0 0 165px;
+  margin: 0;
   color: var(--muted-foreground);
   font-size: 10px;
+  line-height: 1.5;
 }
 
 .companies-logos {
-  display: flex;
-  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: center;
-  justify-content: flex-end;
-  gap: clamp(26px, 5vw, 62px);
+  justify-items: center;
+  gap: clamp(16px, 3vw, 38px);
+  width: 100%;
 }
 
 .company-logo-cell {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
 }
 
 .company-logo {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 9px;
   white-space: nowrap;
   font-family: var(--font-heading), sans-serif;
   font-size: 27px;
   font-weight: 750;
+  line-height: 1;
   letter-spacing: -0.055em;
 }
 
@@ -611,10 +618,10 @@
 }
 
 .experience-card-header {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px;
   align-items: center;
-  justify-content: space-between;
-  gap: 20px;
+  gap: 24px;
   padding-block: 24px 19px;
   border-bottom: 1px solid var(--border);
 }
@@ -622,27 +629,38 @@
 .company-heading {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 16px;
   min-width: 0;
 }
 
 .company-heading-copy {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 5px;
+  min-width: 0;
 }
 
 .experience-meta {
-  display: flex;
-  flex: 0 0 auto;
-  flex-direction: column;
-  align-items: flex-end;
+  display: grid;
+  flex: 0 0 190px;
+  justify-items: end;
   gap: 7px;
+  min-width: 0;
+}
+
+.experience-meta [data-slot="badge"] {
+  min-width: 132px;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .experience-meta > span {
   color: var(--muted-foreground);
   font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
 }
 
 .experience-card-content {
@@ -796,33 +814,36 @@
 }
 
 .ozon-metrics {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
-  gap: 22px;
-  padding: 18px 20px;
+  gap: 26px;
+  padding: 20px 22px;
   background: color-mix(in oklch, var(--card) 90%, var(--primary) 10%);
 }
 
-.ozon-metrics > div {
-  display: flex;
-  flex: 1;
+.ozon-metric {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
   align-items: center;
-  gap: 14px;
+  gap: 16px;
+  min-width: 0;
 }
 
 .ozon-metrics strong {
-  flex: 0 0 auto;
+  min-width: 88px;
   color: var(--primary);
   font-family: var(--font-heading), sans-serif;
   font-size: 32px;
   font-weight: 750;
+  font-variant-numeric: tabular-nums;
   letter-spacing: -0.06em;
 }
 
 .ozon-metrics span {
   color: var(--muted-foreground);
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 .skill-grid {
@@ -1027,9 +1048,8 @@
   .main-nav { gap: 17px; }
   .hero-main { gap: 28px; }
   .hero-facts { flex-basis: 200px; gap: 12px; }
-  .companies-section { align-items: flex-start; flex-direction: column; gap: 10px; }
-  .companies-kicker { flex-basis: auto; }
-  .companies-logos { width: 100%; justify-content: flex-start; }
+  .companies-section { grid-template-columns: 1fr; align-items: start; gap: 12px; }
+  .companies-logos { justify-items: center; }
 }
 
 @media (max-width: 680px) {
@@ -1053,7 +1073,7 @@
   .contact-link { flex-basis: auto; padding: 12px; }
   .hero-footnote { flex-wrap: wrap; gap: 8px; font-size: 9px; }
   .footnote-spacer { flex-basis: 100%; height: 0; }
-  .companies-logos { justify-content: space-between; gap: 12px; }
+  .companies-logos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .company-logo { font-size: 21px; }
   .company-logo-myoffice svg { width: 31px; height: 31px; }
   .company-logo-compact { font-size: 18px; }
@@ -1062,15 +1082,18 @@
   .section-index { flex-basis: 34px; height: 34px; font-size: 11px; }
   .section-intro h2 { font-size: 30px; }
   .section-description { font-size: 15px; }
-  .experience-card-header { align-items: flex-start; flex-direction: column; gap: 13px; padding-block: 18px 15px; }
-  .experience-meta { align-items: flex-start; flex-direction: row; flex-wrap: wrap; }
+  .experience-card-header { display: flex; align-items: flex-start; flex-direction: column; gap: 13px; padding-block: 18px 15px; }
+  .experience-meta { display: flex; align-items: center; justify-content: flex-start; flex: auto; flex-direction: row; flex-wrap: wrap; gap: 8px 12px; width: 100%; }
+  .experience-meta [data-slot="badge"] { min-width: 0; }
+  .experience-meta > span { text-align: left; }
   .experience-card-content { gap: 17px; padding-block: 18px 20px; }
   .company-summary { font-size: 16px; }
   .highlight-item { flex-basis: 100%; padding: 15px; }
   .highlight-heading h4 { font-size: 18px; }
   .highlight-copy p { font-size: 15px; }
-  .ozon-metrics { align-items: flex-start; flex-direction: column; gap: 13px; }
-  .ozon-metrics > [data-slot="separator"] { width: 100%; height: 1px; }
+  .ozon-metrics { grid-template-columns: 1fr; gap: 14px; padding: 17px; }
+  .ozon-metric { grid-template-columns: 76px minmax(0, 1fr); gap: 12px; }
+  .ozon-metrics strong { min-width: 76px; font-size: 29px; }
   .skill-card { flex-basis: 100%; min-width: 0; }
   .background-card { flex-basis: 100%; min-width: 0; }
   .site-footer { align-items: flex-start; flex-wrap: wrap; padding-block: 22px; }
