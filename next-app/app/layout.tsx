@@ -6,12 +6,12 @@ import "@/app/globals.css"
 import { cn } from "@/lib/utils"
 
 const interHeading = Inter({
-  subsets: ["latin"],
+  subsets: ["latin", "cyrillic"],
   variable: "--font-heading",
 })
 
 const nunitoSans = Nunito_Sans({
-  subsets: ["latin"],
+  subsets: ["latin", "cyrillic"],
   variable: "--font-sans",
 })
 
