@@ -34,7 +34,7 @@ jobs:
         run: npm ci
 
       - name: Apply and inspect shadcn preset merge
-        if: github.event_name == 'push' && github.event.head_commit.message == 'chore: run shadcn preset merge'
+        if: ${{ github.event_name == 'push' }}
         working-directory: next-app
         run: |
           npx shadcn@latest init --preset bLGS4aFNK --force --no-reinstall
@@ -48,7 +48,7 @@ jobs:
           done
 
       - name: Save shadcn merge preview
-        if: github.event_name == 'push' && github.event.head_commit.message == 'chore: run shadcn preset merge'
+        if: ${{ github.event_name == 'push' }}
         uses: actions/upload-artifact@v4
         with:
           name: shadcn-preset-merge-preview
