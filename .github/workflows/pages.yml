@@ -55,6 +55,15 @@ jobs:
         working-directory: next-app
         run: npm run build
 
+      - name: Verify GitHub Pages asset paths
+        working-directory: next-app
+        run: |
+          if grep -q '"/CV/CV/_next/' out/index.html; then
+            echo "Unexpected duplicated basePath in static export"
+            exit 1
+          fi
+          grep -q '"/CV/_next/' out/index.html
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
