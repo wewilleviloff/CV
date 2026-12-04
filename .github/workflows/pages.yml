@@ -3,6 +3,9 @@ name: Deploy CV Portfolio to GitHub Pages
 on:
   push:
     branches: [main]
+    paths:
+      - "next-app/**"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
@@ -20,18 +23,42 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
       - name: Install dependencies
-        run: npm install
-      - name: Build
+        working-directory: next-app
+        run: npm ci
+
+      - name: Inspect shadcn project context and component docs
+        working-directory: next-app
+        run: |
+          npx shadcn@latest info --json
+          npx shadcn@latest docs button badge card separator
+
+      - name: Read Next.js static export guidance
+        working-directory: next-app
+        run: |
+          echo "=== Next.js documentation files ==="
+          find node_modules/next/dist/docs -type f \( -iname '*output*' -o -iname '*static*' \) | head -n 20
+          echo "=== Static export and basePath guidance ==="
+          rg -n -C 3 "output: ['\\"]export|basePath|assetPrefix" node_modules/next/dist/docs | head -n 180 || true
+
+      - name: Typecheck
+        working-directory: next-app
+        run: npm run typecheck
+
+      - name: Build static site
+        working-directory: next-app
         run: npm run build
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: next-app/out
 
   deploy:
     environment:
