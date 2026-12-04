@@ -1,16 +1,16 @@
 import type { Metadata } from "next"
-import { Geist_Mono, Inter, Instrument_Sans } from "next/font/google"
+import { Geist_Mono, Inter, Nunito_Sans } from "next/font/google"
 
 import { ThemeProvider } from "@/components/theme-provider"
 import "@/app/globals.css"
 import { cn } from "@/lib/utils"
 
-const instrumentSansHeading = Instrument_Sans({
+const interHeading = Inter({
   subsets: ["latin"],
   variable: "--font-heading",
 })
 
-const inter = Inter({
+const nunitoSans = Nunito_Sans({
   subsets: ["latin"],
   variable: "--font-sans",
 })
@@ -47,8 +47,8 @@ export default function RootLayout({
         "antialiased",
         fontMono.variable,
         "font-sans",
-        inter.variable,
-        instrumentSansHeading.variable
+        nunitoSans.variable,
+        interHeading.variable
       )}
     >
       <body>
