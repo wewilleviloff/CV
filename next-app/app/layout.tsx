@@ -6,12 +6,12 @@ import "@/app/globals.css"
 import { cn } from "@/lib/utils"
 
 const instrumentSansHeading = Instrument_Sans({
-  subsets: ["latin", "cyrillic"],
+  subsets: ["latin"],
   variable: "--font-heading",
 })
 
 const inter = Inter({
-  subsets: ["latin", "cyrillic"],
+  subsets: ["latin"],
   variable: "--font-sans",
 })
 
