@@ -22,7 +22,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
@@ -191,6 +190,11 @@ const skillGroups = [
     label: "Backend и данные",
     skills: ["Node.js", "Python 3.8", "SQL", "REST API", "Docker", "CI/CD"],
   },
+  {
+    icon: Sparkles,
+    label: "AI-assisted development",
+    skills: ["GitHub Copilot", "Claude Code", "Qwen", "Codex", "RAG (DSPy)"],
+  },
 ]
 
 export default function Page() {
@@ -203,8 +207,8 @@ export default function Page() {
         </a>
 
         <nav className="main-nav" aria-label="Основная навигация">
-          <a href="#experience">Опыт</a>
           <a href="#stack">Стек</a>
+          <a href="#experience">Опыт</a>
           <a href="#background">Обо мне</a>
         </nav>
 
@@ -216,7 +220,7 @@ export default function Page() {
           <Badge variant="outline" className="role-badge">
             FRONTEND ENGINEER <span>·</span> MIDDLE+ / SENIOR
           </Badge>
-          <span className="hero-location"><MapPin aria-hidden="true" /> Москва · открыт к удалённой работе</span>
+          <span className="hero-location"><MapPin aria-hidden="true" /> Москва · открыт к офису, гибриду и удалённой работе</span>
         </div>
 
         <div className="hero-main">
@@ -235,12 +239,7 @@ export default function Page() {
               <strong>6<span>+</span></strong>
               <span>лет коммерческого<br />опыта</span>
             </div>
-            <Separator orientation="horizontal" />
-            <div className="hero-fact">
-              <strong>80</strong>
-              <span>Python-парсеров<br />для Ozon</span>
-            </div>
-            <Separator orientation="horizontal" />
+            <Separator orientation="vertical" />
             <div className="hero-fact">
               <strong>3</strong>
               <span>компании</span>
@@ -289,9 +288,39 @@ export default function Page() {
 
       <Separator />
 
-      <section id="experience" className="experience-section anchor-target">
+      <section id="stack" className="stack-section anchor-target">
         <SectionIntro
           index="01"
+          eyebrow="TECHNICAL TOOLKIT"
+          title="Технический стек"
+          description="Собрал основные технологии по направлениям — без длинного облака тегов."
+        />
+
+        <div className="skill-grid">
+          {skillGroups.map(({ icon: Icon, label, skills }) => (
+            <Card key={label} className="skill-card">
+              <CardHeader className="skill-card-header">
+                <div className="skill-icon"><Icon aria-hidden="true" /></div>
+                <CardTitle>{label}</CardTitle>
+              </CardHeader>
+              <CardContent className="skill-card-content">
+                <div className="skill-tags">
+                  {skills.map((skill) => (
+                    <Badge key={skill} variant="outline">{skill}</Badge>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+      </section>
+
+      <Separator />
+
+      <section id="experience" className="experience-section anchor-target">
+        <SectionIntro
+          index="02"
           eyebrow="PROFESSIONAL EXPERIENCE"
           title="Опыт работы"
           description="Самые содержательные проекты — сначала. Остальные задачи можно раскрыть по необходимости."
@@ -303,7 +332,6 @@ export default function Page() {
               <div className="company-heading">
                 <CompanyLogo kind="myoffice" compact />
                 <div className="company-heading-copy">
-                  <CardTitle>Новые облачные технологии</CardTitle>
                   <CardDescription>Frontend-разработчик · МойОфис / Mailion</CardDescription>
                 </div>
               </div>
@@ -354,7 +382,6 @@ export default function Page() {
               <div className="company-heading">
                 <CompanyLogo kind="roistat" compact />
                 <div className="company-heading-copy">
-                  <CardTitle>Roistat</CardTitle>
                   <CardDescription>Frontend-разработчик · сервис управления задачами</CardDescription>
                 </div>
               </div>
@@ -388,7 +415,6 @@ export default function Page() {
               <div className="company-heading">
                 <CompanyLogo kind="ozon" compact />
                 <div className="company-heading-copy">
-                  <CardTitle>Ozon</CardTitle>
                   <CardDescription>Младший разработчик информационных систем</CardDescription>
                 </div>
               </div>
@@ -405,7 +431,6 @@ export default function Page() {
               </p>
               <div className="ozon-metrics">
                 <div><strong>80</strong><span>парсеров конкурентов разработал и модернизировал — около трети репозитория</span></div>
-                <Separator orientation="vertical" />
                 <div><strong>№ 2</strong><span>по объёму вклада в репозиторий среди команды</span></div>
               </div>
               <MoreDetails title="Frontend и backend задачи">
@@ -424,45 +449,6 @@ export default function Page() {
             </CardContent>
           </Card>
         </div>
-      </section>
-
-      <Separator />
-
-      <section id="stack" className="stack-section anchor-target">
-        <SectionIntro
-          index="02"
-          eyebrow="TECHNICAL TOOLKIT"
-          title="Технический стек"
-          description="Собрал основные технологии по направлениям — без длинного облака тегов."
-        />
-
-        <div className="skill-grid">
-          {skillGroups.map(({ icon: Icon, label, skills }) => (
-            <Card key={label} className="skill-card">
-              <CardHeader className="skill-card-header">
-                <div className="skill-icon"><Icon aria-hidden="true" /></div>
-                <CardTitle>{label}</CardTitle>
-              </CardHeader>
-              <CardContent className="skill-card-content">
-                <div className="skill-tags">
-                  {skills.map((skill) => (
-                    <Badge key={skill} variant="outline">{skill}</Badge>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-
-        <Card className="ai-card">
-          <CardContent className="ai-card-content">
-            <div className="ai-card-title">
-              <Sparkles aria-hidden="true" />
-              <strong>AI-assisted development</strong>
-            </div>
-            <p>GitHub Copilot · Claude Code · Qwen · Codex · RAG (DSPy)</p>
-          </CardContent>
-        </Card>
       </section>
 
       <Separator />
