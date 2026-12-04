@@ -6,7 +6,6 @@ const nextConfig: NextConfig = {
   output: "export",
   trailingSlash: true,
   basePath: isProduction ? "/CV" : "",
-  assetPrefix: isProduction ? "/CV/" : undefined,
   images: {
     unoptimized: true,
   },
