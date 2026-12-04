@@ -50,4 +50,5 @@ jobs:
           rm -rf next-app/.git
           git add .agents next-app
           git commit -m "Scaffold Next.js CV with shadcn/ui preset"
+          git pull --rebase origin main
           git push origin HEAD:main
