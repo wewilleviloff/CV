@@ -42,6 +42,19 @@ jobs:
           npx shadcn@latest init --preset bLGS4aFNK --force --no-reinstall --yes
           npx shadcn@latest info --json
 
+      - name: Preview shadcn component merges
+        if: ${{ github.event_name == 'push' }}
+        working-directory: next-app
+        env:
+          CI: "1"
+        run: |
+          for component in avatar badge button card separator; do
+            echo "===== DRY RUN: $component ====="
+            npx shadcn@latest add "$component" --dry-run
+            echo "===== DIFF: $component ====="
+            npx shadcn@latest add "$component" --diff "$component.tsx"
+          done
+
       - name: Save shadcn merge preview
         if: ${{ github.event_name == 'push' }}
         uses: actions/upload-artifact@v4
@@ -49,7 +62,10 @@ jobs:
           name: shadcn-preset-merge-preview
           path: |
             next-app/components.json
+            next-app/package.json
+            next-app/package-lock.json
             next-app/app/globals.css
+            next-app/app/layout.tsx
             next-app/components/ui/*.tsx
 
       - name: Inspect shadcn project context and component docs
