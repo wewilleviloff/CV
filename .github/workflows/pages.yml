@@ -33,19 +33,14 @@ jobs:
         working-directory: next-app
         run: npm ci
 
-      - name: Apply and inspect shadcn preset merge
+      - name: Apply shadcn preset in merge mode
         if: ${{ github.event_name == 'push' }}
         working-directory: next-app
+        env:
+          CI: "1"
         run: |
-          npx shadcn@latest init --preset bLGS4aFNK --force --no-reinstall
-          echo "=== PROJECT INFO ==="
+          npx shadcn@latest init --preset bLGS4aFNK --force --no-reinstall --yes
           npx shadcn@latest info --json
-          for component in avatar badge button card separator; do
-            echo "=== DRY RUN: $component ==="
-            npx shadcn@latest add "$component" --dry-run
-            echo "=== DIFF: $component ==="
-            npx shadcn@latest add "$component" --diff "$component.tsx" || true
-          done
 
       - name: Save shadcn merge preview
         if: ${{ github.event_name == 'push' }}
