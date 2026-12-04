@@ -429,9 +429,15 @@ export default function Page() {
                 конкурентной разведки — frontend-панель, Chrome-плагин и
                 Python-парсеры.
               </p>
-              <div className="ozon-metrics">
-                <div><strong>80</strong><span>парсеров конкурентов разработал и модернизировал — около трети репозитория</span></div>
-                <div><strong>№ 2</strong><span>по объёму вклада в репозиторий среди команды</span></div>
+              <div className="ozon-metrics" aria-label="Результаты работы">
+                <div className="ozon-metric">
+                  <strong>80</strong>
+                  <span>парсеров конкурентов разработал и модернизировал — около трети репозитория</span>
+                </div>
+                <div className="ozon-metric">
+                  <strong>№ 2</strong>
+                  <span>по объёму вклада в репозиторий среди команды</span>
+                </div>
               </div>
               <MoreDetails title="Frontend и backend задачи">
                 <ul>
