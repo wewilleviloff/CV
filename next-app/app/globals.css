@@ -158,10 +158,14 @@
   top: 0;
   z-index: 20;
   display: flex;
+  box-sizing: border-box;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
+  width: 100vw;
   min-height: 76px;
+  margin-left: calc(50% - 50vw);
+  padding-inline: max(28px, calc((100vw - 1120px) / 2));
   border-bottom: 1px solid var(--border);
   background: color-mix(in oklch, var(--background) 88%, transparent);
   backdrop-filter: blur(18px);
@@ -214,8 +218,11 @@
 
 .main-nav {
   display: flex;
+  flex: 1 1 auto;
   align-items: center;
+  justify-content: center;
   gap: 28px;
+  min-width: 0;
 }
 
 .main-nav a {
@@ -271,7 +278,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: clamp(38px, 8vw, 110px);
+  gap: clamp(24px, 4vw, 48px);
   padding-block: 34px 38px;
 }
 
@@ -311,14 +318,22 @@
 
 .hero-facts {
   display: flex;
-  flex: 0 0 180px;
-  flex-direction: column;
-  gap: 15px;
+  flex: 0 0 220px;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
   padding: 4px 0 6px;
+}
+
+.hero-facts > [data-slot="separator"] {
+  width: 1px;
+  height: 48px;
+  flex: 0 0 1px;
 }
 
 .hero-fact {
   display: flex;
+  flex: 1 1 0;
   flex-direction: column;
   gap: 3px;
 }
@@ -851,37 +866,7 @@
   gap: 7px;
 }
 
-.ai-card {
-  margin-top: 14px;
-}
 
-.ai-card-content {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px 22px;
-  padding-block: 17px;
-}
-
-.ai-card-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 17px;
-}
-
-.ai-card-title svg {
-  width: 19px;
-  height: 19px;
-  color: var(--primary);
-}
-
-.ai-card-content p {
-  margin: 0;
-  color: var(--muted-foreground);
-  font-size: 15px;
-}
 
 .background-grid {
   display: flex;
@@ -1038,9 +1023,10 @@
 
 @media (max-width: 900px) {
   .site-shell { width: min(100% - 40px, 760px); }
+  .site-header { padding-inline: 20px; }
   .main-nav { gap: 17px; }
-  .hero-main { gap: 38px; }
-  .hero-facts { flex-basis: 140px; }
+  .hero-main { gap: 28px; }
+  .hero-facts { flex-basis: 200px; gap: 12px; }
   .companies-section { align-items: flex-start; flex-direction: column; gap: 10px; }
   .companies-kicker { flex-basis: auto; }
   .companies-logos { width: 100%; justify-content: flex-start; }
@@ -1048,7 +1034,7 @@
 
 @media (max-width: 680px) {
   .site-shell { width: calc(100% - 28px); }
-  .site-header { min-height: 66px; gap: 10px; }
+  .site-header { min-height: 66px; gap: 10px; padding-inline: 14px; }
   .brand-caption { display: none; }
   .main-nav { display: none; }
   .site-header .print-control { padding-inline: 10px; }
