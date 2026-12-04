@@ -1,43 +1,34 @@
-# Alexander Evmenov — CV Portfolio
+# Александр Евменов — CV / Portfolio
 
-Personal CV / portfolio website built with React 19 and Vite.
+Публичное CV-портфолио: https://wewilleviloff.github.io/CV/
 
-## Live site
+## Технологии
 
-After GitHub Pages deployment, the site is available at:
+- Next.js 16 App Router
+- React 19 + TypeScript
+- shadcn/ui preset b7n0zxHw0G (base-lyra, Base UI)
+- Tailwind CSS v4, Lucide, next-themes
+- Статический экспорт для GitHub Pages
 
-https://wewilleviloff.github.io/CV/
-
-## Local development
+## Разработка
 
 ```bash
-npm install
+cd next-app
+npm ci
 npm run dev
 ```
 
-## Production build
+Проверки и сборка:
 
 ```bash
+npm run typecheck
 npm run build
-npm run preview
 ```
 
-The production bundle is generated in `dist/`.
+## Структура
 
-## Stack and features
+- next-app/ — приложение и UI-компоненты.
+- .agents/skills/shadcn/ — установленный skill shadcn/ui.
+- .github/workflows/pages.yml — автоматическая сборка и публикация GitHub Pages.
 
-- React 19 with functional components and hooks.
-- Vite for development and production builds.
-- Light and dark themes; the selected preference is stored in `localStorage`, with system-theme detection on first visit.
-- Responsive Flexbox layout, CSS custom properties, fluid typography, and modern CSS features.
-- Semantic markup, visible keyboard focus, and `prefers-reduced-motion` support.
-- Print / Save as PDF action.
-- Contact links for email, phone, and Telegram.
-
-## Deployment
-
-GitHub Actions builds the Vite app and deploys `dist/` to GitHub Pages on every push to `main`.
-
-To enable it in the repository, open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**.
-
-The professional information is based on the provided CV. Personal details not relevant to the professional profile are intentionally omitted.
+Основной контент основан на CV, обновлённом 1 декабря 2026 года.
