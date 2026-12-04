@@ -45,7 +45,7 @@ jobs:
           echo "=== Next.js documentation files ==="
           find node_modules/next/dist/docs -type f \( -iname '*output*' -o -iname '*static*' \) | head -n 20
           echo "=== Static export and basePath guidance ==="
-          rg -n -C 3 "output: ['\\"]export|basePath|assetPrefix" node_modules/next/dist/docs | head -n 180 || true
+          rg -n -C 3 "basePath|assetPrefix|output" node_modules/next/dist/docs/01-app/02-guides/static-exports.md node_modules/next/dist/docs/01-app/03-api-reference/05-config/01-next-config-js/basePath.md node_modules/next/dist/docs/01-app/03-api-reference/05-config/01-next-config-js/assetPrefix.md node_modules/next/dist/docs/01-app/03-api-reference/05-config/01-next-config-js/output.md 2>/dev/null | head -n 220 || true
 
       - name: Typecheck
         working-directory: next-app
