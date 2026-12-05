@@ -23,7 +23,8 @@ npm run build
 ## Стек
 
 - Next.js App Router, React 19, TypeScript
-- shadcn/ui preset bLGS4aFNK — Base UI, base-rhea (Rhea), olive base, green theme, Remix Icon, Tailwind CSS v4
+- shadcn/ui preset bPvueQJ18 — Base UI, base-mira (Mira), Mist base, Remix Icon, Tailwind CSS v4
+- Custom palette: Victory Carnation #DC052D, Amur Tiger #DF8E4C, Ural Malachite #005F53, Aivazovsky Blue #5E848C, Russian Arctic #D5E3EB
 - Lucide icons, next-themes
 - CSS custom properties, Flexbox, responsive layouts
 - Светлая и тёмная темы
