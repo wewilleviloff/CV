@@ -261,6 +261,9 @@
 }
 
 .role-badge {
+  border-color: color-mix(in oklch, var(--cv-ural-malachite) 25%, var(--border));
+  background: color-mix(in oklch, var(--cv-russian-arctic) 42%, var(--card));
+  color: var(--foreground);
   height: auto;
   padding: 8px 12px;
   font-size: 12px;
@@ -268,7 +271,7 @@
 }
 
 .role-badge span {
-  color: var(--primary);
+  color: var(--cv-victory-carnation);
   margin-inline: 4px;
 }
 
@@ -351,6 +354,7 @@
 }
 
 .hero-fact strong {
+  color: var(--cv-amur-tiger);
   font-family: var(--font-heading), sans-serif;
   font-size: 32px;
   line-height: 1;
@@ -446,6 +450,7 @@
 }
 
 .footnote-dot {
+  background: var(--cv-amur-tiger);
   width: 4px;
   height: 4px;
   border-radius: 50%;
@@ -593,6 +598,7 @@
 }
 
 .eyebrow {
+  color: var(--cv-aivazovsky-blue);
   margin: 0 0 8px;
   color: var(--primary);
   font-size: 11px;
@@ -813,7 +819,7 @@
 }
 
 .tech-row > span {
-  color: var(--primary);
+  color: var(--cv-aivazovsky-blue);
   font-size: 10px;
 }
 
