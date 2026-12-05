@@ -33,6 +33,33 @@ jobs:
         working-directory: next-app
         run: npm ci
 
+      - name: Inspect requested shadcn form preset
+        working-directory: next-app
+        env:
+          CI: "1"
+        run: |
+          npx shadcn@latest init --preset bPvueQJ18 --force --no-reinstall --yes
+          npx shadcn@latest info --json
+          for component in avatar badge button card separator; do
+            echo "===== FORM DIFF: $component ====="
+            npx shadcn@latest add "$component" --diff "$component.tsx"
+          done
+
+      - name: Upload form preset inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: shadcn-form-preset-bPvueQJ18
+          path: |
+            next-app/components.json
+            next-app/app/globals.css
+            next-app/app/layout.tsx
+            next-app/components/ui/*.tsx
+            next-app/package.json
+            next-app/package-lock.json
+
+      - name: Restore working tree after preset inspection
+        run: git checkout HEAD -- next-app/components.json next-app/app/globals.css next-app/app/layout.tsx next-app/components/ui/avatar.tsx next-app/components/ui/badge.tsx next-app/components/ui/button.tsx next-app/components/ui/card.tsx next-app/package.json next-app/package-lock.json
+
       - name: Inspect shadcn project context and component docs
         working-directory: next-app
         run: |
