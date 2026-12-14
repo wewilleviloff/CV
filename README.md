@@ -6,8 +6,8 @@
 
 - Next.js 16 App Router
 - React 19 + TypeScript
-- shadcn/ui preset b7n0zxHw0G (base-lyra, Base UI)
-- Tailwind CSS v4, Lucide, next-themes
+- Evangelion UI — Original / Modern / Mono, интерактивный Hex Field
+- CSS scoped styles, Lucide icons, Next Font
 - Статический экспорт для GitHub Pages
 
 ## Разработка
@@ -22,13 +22,15 @@ npm run dev
 
 ```bash
 npm run typecheck
+npm run lint
 npm run build
 ```
 
 ## Структура
 
-- next-app/ — приложение и UI-компоненты.
-- .agents/skills/shadcn/ — установленный skill shadcn/ui.
-- .github/workflows/pages.yml — автоматическая сборка и публикация GitHub Pages.
+- `next-app/` — приложение и компоненты CV.
+- `next-app/components/evangelion/` — Hex Field и theme provider Evangelion UI.
+- `next-app/styles/evangelion.css` — CSS distribution Evangelion UI.
+- `third-party/evangelion-ui/LICENSE` — MIT license.
 
-Основной контент основан на CV, обновлённом 1 декабря 2026 года.
+GitHub Actions автоматически собирает `next-app/out` и публикует сайт на GitHub Pages.

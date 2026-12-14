@@ -1,514 +1,641 @@
+"use client";
+
+import { useMemo, useState } from "react";
 import {
   ArrowDown,
-  ArrowRight,
   ArrowUpRight,
+  Atom,
+  BriefcaseBusiness,
   Check,
+  ChevronDown,
   Code2,
+  Copy,
+  Cpu,
   Database,
-  FileCode2,
+  ExternalLink,
   Globe2,
   Layers3,
   Mail,
   MapPin,
+  MessageCircle,
   Phone,
+  Printer,
   Send,
   Sparkles,
   Terminal,
-} from "lucide-react"
+  Wrench,
+} from "lucide-react";
 
-import { SiteControls } from "@/components/site-controls"
-import { Badge } from "@/components/ui/badge"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
+import { EvaHexField, type EvaHexFieldMode } from "@/components/evangelion/hex-field";
+import { EvaThemeProvider, type EvaTheme } from "@/components/evangelion/theme";
 
-type LogoKind = "myoffice" | "roistat" | "ozon"
+type ExperienceKind = "personal" | "commercial";
+type Experience = {
+  id: string;
+  kind: ExperienceKind;
+  company: string;
+  role: string;
+  period: string;
+  duration: string;
+  intro: string;
+  points: string[];
+  stack: string[];
+  featured?: boolean;
+};
 
-function CompanyLogo({
-  kind,
-  compact = false,
-}: {
-  kind: LogoKind
-  compact?: boolean
-}) {
-  if (kind === "myoffice") {
-    return (
-      <div className={`company-logo company-logo-myoffice ${compact ? "company-logo-compact" : ""}`}>
-        <svg viewBox="0 0 48 48" role="img" aria-label="Логотип МойОфис">
-          <defs>
-            <linearGradient id="myoffice-gradient" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#22C5E8" />
-              <stop offset=".54" stopColor="#16B6B5" />
-              <stop offset="1" stopColor="#FF766A" />
-            </linearGradient>
-          </defs>
-          <rect width="48" height="48" rx="12" fill="url(#myoffice-gradient)" />
-          <circle cx="31" cy="17" r="7" fill="#FFD84D" />
-          <path
-            d="M9 29.5c0-4.1 3.2-7.4 7.2-7.4 1.5-4 5.3-6.7 9.6-6.7 5.1 0 9.2 4 9.4 9.1 3.1.3 5.5 2.9 5.5 6 0 3.4-2.8 6.2-6.2 6.2H16c-3.9 0-7-3.2-7-7.2Z"
-            fill="white"
-          />
-        </svg>
-        <span>МойОфис</span>
-      </div>
-    )
-  }
-
-  if (kind === "roistat") {
-    return (
-      <div className={`company-logo company-logo-roistat ${compact ? "company-logo-compact" : ""}`}>
-        <span>R</span>
-        <span className="roistat-o">o</span>
-        <span>istat</span>
-      </div>
-    )
-  }
-
-  return (
-    <div className={`company-logo company-logo-ozon ${compact ? "company-logo-compact" : ""}`}>
-      <span>Ozon</span>
-    </div>
-  )
-}
-
-function ContactLink({
-  href,
-  label,
-  value,
-  icon: Icon,
-}: {
-  href: string
-  label: string
-  value: string
-  icon: typeof Mail
-}) {
-  return (
-    <a className="contact-link" href={href}>
-      <span className="contact-icon">
-        <Icon aria-hidden="true" />
-      </span>
-      <span className="contact-copy">
-        <span className="contact-label">{label}</span>
-        <span className="contact-value">{value}</span>
-      </span>
-      <ArrowUpRight className="contact-arrow" aria-hidden="true" />
-    </a>
-  )
-}
-
-function SectionIntro({
-  index,
-  eyebrow,
-  title,
-  description,
-}: {
-  index: string
-  eyebrow: string
-  title: string
-  description?: string
-}) {
-  return (
-    <div className="section-intro">
-      <div className="section-index">{index}</div>
-      <div>
-        <p className="eyebrow">{eyebrow}</p>
-        <h2>{title}</h2>
-        {description && <p className="section-description">{description}</p>}
-      </div>
-    </div>
-  )
-}
-
-function Highlight({
-  tag,
-  title,
-  children,
-  icon: Icon = Check,
-}: {
-  tag: string
-  title: string
-  children: React.ReactNode
-  icon?: typeof Check
-}) {
-  return (
-    <div className="highlight-item">
-      <div className="highlight-marker">
-        <Icon aria-hidden="true" />
-      </div>
-      <div className="highlight-copy">
-        <div className="highlight-heading">
-          <h4>{title}</h4>
-          <Badge variant="outline">{tag}</Badge>
-        </div>
-        <p>{children}</p>
-      </div>
-    </div>
-  )
-}
-
-function MoreDetails({
-  title,
-  children,
-}: {
-  title: string
-  children: React.ReactNode
-}) {
-  return (
-    <details className="more-details">
-      <summary>
-        <span>{title}</span>
-        <ArrowDown className="details-arrow" aria-hidden="true" />
-      </summary>
-      <div className="details-content">{children}</div>
-    </details>
-  )
-}
+const experiences: Experience[] = [
+  {
+    id: "personal",
+    kind: "personal",
+    company: "Личные проекты",
+    role: "Fullstack-разработчик",
+    period: "Февраль 2026 — настоящее время",
+    duration: "11 месяцев",
+    intro: "Самостоятельно проектирую и развиваю два продукта: Telegram-сервис игровой статистики и модульную систему алгоритмической торговли. Полный цикл — от архитектуры и интеграций до аналитики и интерфейсов.",
+    featured: true,
+    points: [
+      "Проектирую архитектуру, разделяю доменную логику, интеграции, хранение данных и пользовательские сценарии.",
+      "Разрабатываю асинхронные сервисы, API-интеграции, обработку событий, мониторинг и web-интерфейсы.",
+      "Использую AI-инструменты в исследовании, декомпозиции и реализации задач; проверяю результат на уровне кода и поведения системы.",
+    ],
+    stack: ["React", "TypeScript", "Rust", "Python", "Tokio", "Axum", "PostgreSQL", "Bybit API", "Telegram API", "Steam API"],
+  },
+  {
+    id: "myoffice",
+    kind: "commercial",
+    company: "Новые облачные технологии · МойОфис / Mailion",
+    role: "Frontend-разработчик",
+    period: "Апрель 2021 — декабрь 2025",
+    duration: "4 года 9 месяцев",
+    intro: "Работал в двух продуктовых направлениях: офисный пакет МойОфис и корпоративный почтовый клиент Mailion. Участвовал в разработке новых функций, рефакторинге, code review и планировании спринтов.",
+    featured: true,
+    points: [
+      "Модуль «Контакты» для МойОфис — разработал с нуля: корпоративные и личные группы, поиск, фильтрация, пагинация, карточки контактов и Drag & Drop.",
+      "Интегрировал «Контакты» с Почтой и Календарём: создание письма или события из карточки, автоматическое раскрытие группы при составлении письма. Провёл переход на TypeScript и архитектуру FSD.",
+      "Mailion: реализовал отображение стилизованных HTML-писем внешних отправителей с инкапсуляцией в ShadowRoot, загрузкой внешних стилей и санитайзингом контента.",
+      "Провёл редизайн списков писем для трёх видов отображения; обновил сниппеты, диалоги, модальные окна быстрых действий и алерты.",
+      "Доработал редактор Lexical: цитирование, отображение списков и редактирование стилизованного текста.",
+      "В Mailion Legacy на Polymer.js устранял дефекты от minor до blocker в нескольких релизах подряд для ключевых корпоративных заказчиков.",
+      "Покрывал компоненты модулей «Контакты» и «Почта» unit-тестами на Jest и e2e-сценариями на Cypress; улучшал покрытие переводами через Weblate.",
+    ],
+    stack: ["React", "TypeScript", "JavaScript", "Redux", "Zustand", "SCSS", "FSD", "Webpack", "Figma", "Jest", "Cypress", "Polymer.js"],
+  },
+  {
+    id: "roistat",
+    kind: "commercial",
+    company: "Roistat",
+    role: "Frontend-разработчик",
+    period: "Февраль 2021 — март 2021",
+    duration: "2 месяца",
+    intro: "Дорабатывал Vue-компоненты сервиса управления персоналом и задачами.",
+    points: [
+      "Добавил сортировку задач по срочности, количеству попаданий в предыдущие планы и ручному порядку.",
+      "Доработал редактор задач: иконки, информационные попапы, скрытие и раскрытие необязательных полей, анимации прокрутки.",
+      "Создал компонент отображения участников рабочих досок с учётом уровней доступа.",
+      "Выполнил более 30 дополнительных небольших правок и исправлений ошибок.",
+    ],
+    stack: ["Vue.js", "JavaScript", "CSS"],
+  },
+  {
+    id: "ozon",
+    kind: "commercial",
+    company: "Ozon",
+    role: "Младший разработчик информационных систем",
+    period: "Декабрь 2019 — декабрь 2020",
+    duration: "1 год 1 месяц",
+    intro: "Разрабатывал внутренние инструменты для мониторинга цен и конкурентной разведки: frontend-панель, Chrome-плагин и Python-парсеры.",
+    points: [
+      "Разработал и модернизировал 80 парсеров конкурентов — около трети общего количества в репозитории.",
+      "Занял 2-е место по объёму вклада в репозиторий среди команды; повышал полноту и точность данных о ценах конкурентов.",
+      "Провёл рефакторинг панели администратора на React; создал интерфейс управления ценами и блокировками конкурентов с поиском по ссылкам.",
+      "Реализовал ProtectedRoute с системой ролей и проверкой прав доступа.",
+      "Полностью рефакторил внутренний Chrome-плагин для ценообразования: миграция на React, оптимизация и вёрстка. Уменьшил размер плагина без потери функциональности.",
+      "Участвовал в дежурных сменах поддержки production-системы мониторинга.",
+    ],
+    stack: ["JavaScript ES6+", "React", "HTML5", "BEM", "CSS3", "Less", "Python 3.8", "SQL", "Git"],
+  },
+];
 
 const skillGroups = [
   {
-    icon: Code2,
+    id: "frontend",
     label: "Frontend",
-    skills: ["React", "TypeScript", "JavaScript ES6+", "Next.js", "Vue.js", "HTML5", "CSS3", "SCSS", "Less", "Lexical"],
+    icon: Code2,
+    skills: ["React", "TypeScript", "JavaScript ES6+", "Next.js", "Vue.js", "HTML5", "CSS3", "SCSS", "Less", "Адаптивная вёрстка", "Lexical"],
   },
   {
+    id: "architecture",
+    label: "Архитектура",
     icon: Layers3,
-    label: "Архитектура и состояние",
-    skills: ["Feature-Sliced Design", "Redux", "Zustand", "Polymer.js"],
+    skills: ["Feature-Sliced Design", "Redux", "Zustand", "Polymer.js", "ООП", "Алгоритмы и структуры данных", "Code Review"],
   },
   {
-    icon: Terminal,
-    label: "Тестирование и инструменты",
-    skills: ["Jest", "Cypress", "Webpack", "Git", "Figma", "Weblate"],
-  },
-  {
-    icon: Database,
+    id: "backend",
     label: "Backend и данные",
-    skills: ["Node.js", "Python 3.8", "SQL", "REST API", "Docker", "CI/CD"],
+    icon: Database,
+    skills: ["Rust", "Tokio", "Axum", "Python", "Node.js", "PostgreSQL", "SQL", "REST API", "WebSocket", "Docker", "Docker Compose", "Bybit API"],
   },
   {
-    icon: Sparkles,
-    label: "AI-assisted development",
-    skills: ["GitHub Copilot", "Claude Code", "Qwen", "Codex", "RAG (DSPy)"],
+    id: "tooling",
+    label: "Инструменты и процессы",
+    icon: Wrench,
+    skills: ["Jest", "Cypress", "Webpack", "Git", "Figma", "Jira", "CI/CD", "Weblate", "Agile", "Scrum", "Kanban"],
   },
-]
+  {
+    id: "ai",
+    label: "AI-assisted development",
+    icon: Sparkles,
+    skills: ["GitHub Copilot", "Claude Code", "Qwen", "Codex", "RAG", "DSPy"],
+  },
+];
 
-export default function Page() {
+const skillFilters = [
+  { id: "all", label: "ALL SYSTEMS" },
+  { id: "frontend", label: "FRONTEND" },
+  { id: "architecture", label: "ARCHITECTURE" },
+  { id: "backend", label: "BACKEND" },
+  { id: "tooling", label: "TOOLING" },
+  { id: "ai", label: "AI" },
+] as const;
+
+function SectionHeading({ code, eyebrow, title, description }: {
+  code: string;
+  eyebrow: string;
+  title: string;
+  description: string;
+}) {
   return (
-    <main id="top" className="site-shell">
-      <header className="site-header">
-        <a href="#top" className="site-brand" aria-label="Александр Евменов — наверх">
-          <span className="brand-monogram">AE<span>.</span></span>
-          <span className="brand-caption">CV / PORTFOLIO</span>
-        </a>
+    <div className="cv-section-heading">
+      <span className="cv-section-code">{code}</span>
+      <div className="cv-section-heading-copy">
+        <p className="cv-eyebrow">{eyebrow}</p>
+        <h2>{title}</h2>
+        <p className="cv-section-description">{description}</p>
+      </div>
+    </div>
+  );
+}
 
-        <nav className="main-nav" aria-label="Основная навигация">
-          <a href="#stack">Стек</a>
-          <a href="#experience">Опыт</a>
-          <a href="#background">Обо мне</a>
-        </nav>
+function ContactTile({ href, label, value, icon: Icon, external = false }: {
+  href: string;
+  label: string;
+  value: string;
+  icon: typeof Mail;
+  external?: boolean;
+}) {
+  return (
+    <a className="cv-contact-tile" href={href} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined}>
+      <span className="cv-contact-icon"><Icon size={17} aria-hidden="true" /></span>
+      <span className="cv-contact-copy">
+        <span className="cv-micro-label">{label}</span>
+        <strong>{value}</strong>
+      </span>
+      <ArrowUpRight className="cv-contact-arrow" size={15} aria-hidden="true" />
+    </a>
+  );
+}
 
-        <SiteControls />
-      </header>
+function ExperienceCard({ item }: { item: Experience }) {
+  const isPersonal = item.kind === "personal";
+  return (
+    <details className={`cv-experience-card ${item.featured ? "is-featured" : ""} ${isPersonal ? "is-personal" : ""}`} open={item.featured}>
+      <summary className="cv-experience-summary">
+        <span className="cv-timeline-marker" aria-hidden="true">{isPersonal ? <Atom size={15} /> : <BriefcaseBusiness size={15} />}</span>
+        <span className="cv-experience-main">
+          <span className="cv-experience-company">{item.company}</span>
+          <span className="cv-experience-role">{item.role}</span>
+        </span>
+        <span className="cv-experience-dates">
+          <span>{item.period}</span>
+          <span className="eu-badge" data-variant={isPersonal ? "blue" : "mint"}>{item.duration}</span>
+        </span>
+        <ChevronDown className="cv-exp-chevron" size={18} aria-hidden="true" />
+      </summary>
+      <div className="cv-experience-body">
+        <p className="cv-experience-intro">{item.intro}</p>
 
-      <section className="hero-section" aria-labelledby="hero-title">
-        <div className="hero-topline">
-          <Badge variant="outline" className="role-badge">
-            FRONTEND ENGINEER <span>·</span> MIDDLE+ / SENIOR
-          </Badge>
-          <span className="hero-location"><MapPin aria-hidden="true" /> Москва · открыт к офису, гибриду и удалённой работе</span>
-        </div>
-
-        <div className="hero-main">
-          <div className="hero-copy">
-            <h1 id="hero-title">Александр<br /><span>Евменов</span></h1>
-            <p className="hero-specialty">React · TypeScript · Frontend Architecture</p>
-            <p className="hero-description">
-              Создаю сложные веб-приложения и продуктовые интерфейсы.
-              Разрабатываю модули с нуля, выстраиваю архитектуру и развиваю
-              зрелые системы — от пользовательского сценария до production.
-            </p>
+        {item.id === "personal" ? (
+          <div className="cv-project-grid">
+            <article className="cv-project-card">
+              <div className="cv-project-card-top">
+                <span className="cv-project-icon"><MessageCircle size={19} /></span>
+                <span className="eu-badge" data-variant="mint">LIVE PRODUCT</span>
+              </div>
+              <h4>Telegram × Steam</h4>
+              <p>Бот уведомляет об игровой активности пользователей в личных и групповых чатах, используя Steam API и Telegram Bot API.</p>
+              <ul>
+                <li>Dashboard с игровой статистикой, историей событий и аналитикой активности.</li>
+                <li>Управление подключёнными чатами и настройками уведомлений.</li>
+                <li>Система ролей и прав доступа, статистика игроков и групп.</li>
+              </ul>
+              <div className="cv-stack-line">React · TypeScript · Zustand · Redux · REST API</div>
+            </article>
+            <article className="cv-project-card">
+              <div className="cv-project-card-top">
+                <span className="cv-project-icon"><Terminal size={19} /></span>
+                <span className="eu-badge" data-variant="blue">QUANT ENGINE</span>
+              </div>
+              <h4>Модульная система алгоритмической торговли</h4>
+              <p>Собственная система анализа криптовалютных рынков и торговли с интеграцией Bybit API.</p>
+              <ul>
+                <li>Rust Workspace: рыночные данные, торговые стратегии, риск-менеджмент, исполнение ордеров и учёт.</li>
+                <li>Асинхронные сервисы на Tokio и Axum; REST API и WebSocket-сбор котировок, свечей и параметров инструментов.</li>
+                <li>Quant Lab на Python: анализ истории, проверка данных, бэктесты и расчёт Net Expectancy с комиссиями.</li>
+                <li>PostgreSQL, контроль целостности и восстановление данных, Bybit Demo API, мониторинг позиций и ордеров.</li>
+                <li>HTTP health API и локальная read-only веб-панель состояния сервисов и актуальности данных.</li>
+              </ul>
+              <div className="cv-stack-line">Rust · Tokio · Axum · Python · PostgreSQL · Docker Compose · Bybit API</div>
+              <a className="cv-project-link" href="https://github.com/wewilleviloff/QUANT-ENGINE" target="_blank" rel="noreferrer">
+                Repository <ExternalLink size={13} />
+              </a>
+            </article>
           </div>
+        ) : (
+          <ul className="cv-achievement-list">
+            {item.points.map((point) => <li key={point}>{point}</li>)}
+          </ul>
+        )}
 
-          <div className="hero-facts" aria-label="Ключевые факты">
-            <div className="hero-fact">
-              <strong>6<span>+</span></strong>
-              <span>лет коммерческого<br />опыта</span>
-            </div>
-            <Separator orientation="vertical" />
-            <div className="hero-fact">
-              <strong>3</strong>
-              <span>компании</span>
-            </div>
+        <div className="cv-tech-footer">
+          <span className="cv-micro-label">TECH STACK</span>
+          <div className="cv-inline-tags">
+            {item.stack.map((skill) => <span className="eu-badge" key={skill}>{skill}</span>)}
           </div>
         </div>
+      </div>
+    </details>
+  );
+}
 
-        <div className="hero-contacts" aria-label="Контакты">
-          <ContactLink
-            href="mailto:i@evmenof.ru"
-            label="EMAIL"
-            value="i@evmenof.ru"
-            icon={Mail}
-          />
-          <ContactLink
-            href="https://t.me/AG_Evmenov"
-            label="TELEGRAM"
-            value="@AG_Evmenov"
-            icon={Send}
-          />
-          <ContactLink
-            href="tel:+79775042225"
-            label="PHONE"
-            value="+7 977 504-22-25"
-            icon={Phone}
-          />
-        </div>
+function SkillCard({ group }: { group: (typeof skillGroups)[number] }) {
+  const Icon = group.icon;
+  return (
+    <article className="cv-skill-card">
+      <div className="cv-skill-card-title">
+        <span className="cv-skill-icon"><Icon size={18} aria-hidden="true" /></span>
+        <h3>{group.label}</h3>
+        <span className="cv-skill-count">{String(group.skills.length).padStart(2, "0")}</span>
+      </div>
+      <div className="cv-skill-tags">
+        {group.skills.map((skill) => <span className="eu-badge" key={skill}>{skill}</span>)}
+      </div>
+    </article>
+  );
+}
 
-        <div className="hero-footnote">
-          <span>МОСКВА</span>
-          <span className="footnote-dot" />
-          <span>ОФИС · ГИБРИД · УДАЛЁННО</span>
-          <span className="footnote-spacer" />
-          <a href="#experience">Смотреть опыт <ArrowDown aria-hidden="true" /></a>
-        </div>
-      </section>
+function ThemePicker({ theme, onChange }: { theme: EvaTheme; onChange: (theme: EvaTheme) => void }) {
+  const themes: { id: EvaTheme; label: string; hint: string }[] = [
+    { id: "original", label: "ORIGINAL", hint: "1995" },
+    { id: "modern", label: "MODERN", hint: "UI" },
+    { id: "mono", label: "MONO", hint: "BW" },
+  ];
+  return (
+    <div className="cv-theme-picker" role="radiogroup" aria-label="Evangelion UI theme">
+      <span className="cv-micro-label">INTERFACE MODE</span>
+      <div className="eu-seg">
+        {themes.map((option) => (
+          <button
+            className="eu-seg-item"
+            key={option.id}
+            type="button"
+            role="radio"
+            aria-checked={theme === option.id}
+            data-selected={theme === option.id ? "" : undefined}
+            onClick={() => onChange(option.id)}
+          >
+            {option.label}<small>{option.hint}</small>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
-      <section className="companies-section" aria-label="Компании">
-        <p className="companies-kicker">КОМАНДЫ И ПРОДУКТЫ</p>
-        <div className="companies-logos">
-          <div className="company-logo-cell"><CompanyLogo kind="ozon" /></div>
-          <div className="company-logo-cell"><CompanyLogo kind="myoffice" /></div>
-          <div className="company-logo-cell"><CompanyLogo kind="roistat" /></div>
-        </div>
-      </section>
-
-      <Separator />
-
-      <section id="stack" className="stack-section anchor-target">
-        <SectionIntro
-          index="01"
-          eyebrow="TECHNICAL TOOLKIT"
-          title="Технический стек"
-          description="Собрал основные технологии по направлениям — без длинного облака тегов."
+function FieldControl({ mode, onModeChange, intensity, onIntensityChange }: {
+  mode: EvaHexFieldMode;
+  onModeChange: (mode: EvaHexFieldMode) => void;
+  intensity: number;
+  onIntensityChange: (value: number) => void;
+}) {
+  const options: { value: EvaHexFieldMode; label: string }[] = [
+    { value: "operation", label: "OPERATION" },
+    { value: "breach", label: "BREACH" },
+    { value: "spread", label: "SPREAD" },
+  ];
+  return (
+    <div className="cv-field-controls">
+      <div className="eu-seg" role="radiogroup" aria-label="Hex Field mode">
+        {options.map((option) => (
+          <button
+            className="eu-seg-item"
+            key={option.value}
+            type="button"
+            role="radio"
+            aria-checked={mode === option.value}
+            data-selected={mode === option.value ? "" : undefined}
+            onClick={() => onModeChange(option.value)}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+      <label className="cv-intensity-control">
+        <span className="cv-micro-label">FIELD INTENSITY</span>
+        <input
+          aria-label="Hex Field intensity"
+          type="range"
+          min="20"
+          max="100"
+          step="1"
+          value={intensity}
+          onChange={(event) => onIntensityChange(Number(event.target.value))}
         />
+        <output>{intensity}%</output>
+      </label>
+    </div>
+  );
+}
 
-        <div className="skill-grid">
-          {skillGroups.map(({ icon: Icon, label, skills }) => (
-            <Card key={label} className="skill-card">
-              <CardHeader className="skill-card-header">
-                <div className="skill-icon"><Icon aria-hidden="true" /></div>
-                <CardTitle>{label}</CardTitle>
-              </CardHeader>
-              <CardContent className="skill-card-content">
-                <div className="skill-tags">
-                  {skills.map((skill) => (
-                    <Badge key={skill} variant="outline">{skill}</Badge>
+function AppShell() {
+  const [theme, setTheme] = useState<EvaTheme>("original");
+  const [fieldMode, setFieldMode] = useState<EvaHexFieldMode>("operation");
+  const [intensity, setIntensity] = useState(74);
+  const [skillFilter, setSkillFilter] = useState<(typeof skillFilters)[number]["id"]>("all");
+  const [experienceFilter, setExperienceFilter] = useState<"all" | ExperienceKind>("all");
+  const [toast, setToast] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  const visibleSkills = useMemo(
+    () => skillFilter === "all" ? skillGroups : skillGroups.filter((group) => group.id === skillFilter),
+    [skillFilter],
+  );
+  const visibleExperience = useMemo(
+    () => experienceFilter === "all" ? experiences : experiences.filter((item) => item.kind === experienceFilter),
+    [experienceFilter],
+  );
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText("i@evmenof.ru");
+      setCopied(true);
+      setToast("EMAIL COPIED TO CLIPBOARD");
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setToast("EMAIL: i@evmenof.ru");
+    }
+  };
+
+  const dataTheme = theme === "original" ? "amber" : theme;
+  return (
+    <div className="eva-root">
+      <div
+        className="eu-shell cv-shell"
+        data-theme={dataTheme}
+        data-fui={theme === "original" ? undefined : ""}
+        data-halation={theme === "mono" ? "off" : "on"}
+      >
+        <EvaThemeProvider value={theme}>
+          <div className="cv-topbar">
+            <a href="#overview" className="cv-brand" aria-label="Александр Евменов — в начало">
+              <span className="cv-brand-mark">AE<span>.</span></span>
+              <span className="cv-brand-text">PERSONNEL FILE <b>·</b> 2026</span>
+            </a>
+            <nav className="cv-nav" aria-label="Разделы резюме">
+              <a href="#overview">OVERVIEW</a>
+              <a href="#stack">STACK</a>
+              <a href="#experience">EXPERIENCE</a>
+              <a href="#profile">PROFILE</a>
+            </nav>
+            <div className="cv-top-actions">
+              <button type="button" className="eu-btn" data-variant="primary" onClick={() => window.print()}>
+                <Printer size={15} /> PDF
+              </button>
+            </div>
+          </div>
+
+          <main className="cv-main">
+            <section id="overview" className="cv-hero">
+              <div className="cv-hero-copy">
+                <div className="cv-hero-overline">
+                  <span className="eu-badge" data-variant="mint"><span className="cv-live-dot" /> AVAILABLE FOR WORK</span>
+                  <span className="cv-file-id">FILE ID · AE-0611-FE</span>
+                </div>
+                <p className="cv-eyebrow">FRONTEND ENGINEER / MIDDLE+</p>
+                <h1>Александр<br /><span>Евменов</span></h1>
+                <p className="cv-specialty">React <i>·</i> TypeScript <i>·</i> Frontend Architecture</p>
+                <p className="cv-hero-description">
+                  Разрабатываю сложные продуктовые интерфейсы, проектирую архитектуру и довожу функциональность от пользовательского сценария до production. Есть опыт в крупных продуктовых командах и самостоятельной fullstack-разработке.
+                </p>
+
+                <div className="cv-hero-metrics">
+                  <div className="eu-sync-ro" data-tone="ok">
+                    <span className="eu-sync-ro-k">COMMERCIAL EXPERIENCE</span>
+                    <span className="eu-sync-ro-v"><b>6<span className="cv-metric-unit">Y</span> 11<span className="cv-metric-unit">M</span></b></span>
+                    <span className="eu-sync-ro-sub">Frontend / product development</span>
+                  </div>
+                  <div className="eu-sync-ro">
+                    <span className="eu-sync-ro-k">PRODUCT TEAM</span>
+                    <span className="eu-sync-ro-v"><b>4<span className="cv-metric-unit">Y 9M</span></b></span>
+                    <span className="eu-sync-ro-sub">МойОфис / Mailion</span>
+                  </div>
+                  <div className="eu-sync-ro" data-tone="warn">
+                    <span className="eu-sync-ro-k">TARGET COMPENSATION</span>
+                    <span className="eu-sync-ro-v"><b>280<span className="cv-metric-unit">K ₽</span></b></span>
+                    <span className="eu-sync-ro-sub">на руки / month</span>
+                  </div>
+                </div>
+                <div className="cv-hero-cta">
+                  <a href="mailto:i@evmenof.ru" className="eu-btn" data-variant="primary"><Mail size={15} /> Написать мне <ArrowUpRight size={14} /></a>
+                  <a href="#experience" className="eu-btn"><ArrowDown size={15} /> Смотреть опыт</a>
+                </div>
+              </div>
+
+              <aside className="cv-field-panel" aria-label="Interactive A.T. Field">
+                <div className="cv-panel-chrome">
+                  <div>
+                    <span className="cv-micro-label">NERV / PERSONNEL DATABASE</span>
+                    <strong>AT FIELD MONITOR</strong>
+                  </div>
+                  <span className="eu-badge" data-variant="blue">SYNC 98.2%</span>
+                </div>
+                <EvaHexField
+                  mode={fieldMode}
+                  intensity={intensity}
+                  eyebrow="AE / ENGINEERING PROFILE"
+                  title="A.T. FIELD"
+                  subtitle={fieldMode === "spread" ? "SIGNAL PROPAGATION IN PROGRESS" : fieldMode === "breach" ? "HIGH-ENERGY INTERFERENCE DETECTED" : "PERSONAL DEFENCE SYSTEM ONLINE"}
+                  nameplate="人材ファイル · 01"
+                  tags={[{ code: "UNIT 01", label: "FRONTEND" }, { code: "UNIT 02", label: "SYSTEMS" }]}
+                  alarm={{ line: "PROFILE STATUS", word: "ACTIVE" }}
+                  spreadDuration={13}
+                  spreadCurve="logistic"
+                  spreadLoop
+                  interactive
+                  ariaLabel="Интерактивная шестигранная сетка Evangelion UI"
+                />
+                <FieldControl mode={fieldMode} onModeChange={setFieldMode} intensity={intensity} onIntensityChange={setIntensity} />
+                <div className="cv-field-foot">
+                  <span>LIVE RENDER / CANVAS</span>
+                  <span>POINTER REACTIVE <i /></span>
+                </div>
+              </aside>
+            </section>
+
+            <section className="cv-identity-strip" aria-label="Контактная и рабочая информация">
+              <div className="cv-identity-item"><MapPin size={16} /><span>Москва, Россия</span></div>
+              <div className="cv-identity-item"><BriefcaseBusiness size={16} /><span>Полная занятость</span></div>
+              <div className="cv-identity-item"><Globe2 size={16} /><span>Офис · гибрид · удалённо</span></div>
+              <div className="cv-identity-item"><Send size={16} /><span>Командировки — да</span></div>
+            </section>
+
+            <div className="cv-theme-row">
+              <div className="cv-theme-note">
+                <span className="cv-live-dot" />
+                <span>INTERFACE THEME</span>
+              </div>
+              <ThemePicker theme={theme} onChange={setTheme} />
+            </div>
+
+            <section id="stack" className="cv-section">
+              <SectionHeading
+                code="01"
+                eyebrow="TECHNICAL TOOLKIT"
+                title="Технический стек"
+                description="Основные инструменты, сгруппированные по зонам ответственности. Переключай фильтр, чтобы быстро посмотреть нужное направление."
+              />
+              <div className="cv-filter-row">
+                <div className="eu-seg" role="radiogroup" aria-label="Фильтр технологий">
+                  {skillFilters.map((filter) => (
+                    <button
+                      type="button"
+                      className="eu-seg-item"
+                      key={filter.id}
+                      role="radio"
+                      aria-checked={skillFilter === filter.id}
+                      data-selected={skillFilter === filter.id ? "" : undefined}
+                      onClick={() => setSkillFilter(filter.id)}
+                    >
+                      {filter.label}
+                    </button>
                   ))}
                 </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+                <span className="cv-filter-count">{visibleSkills.reduce((sum, group) => sum + group.skills.length, 0)} SKILLS LOADED</span>
+              </div>
+              <div className="cv-skills-grid">
+                {visibleSkills.map((group) => <SkillCard key={group.id} group={group} />)}
+              </div>
+            </section>
 
-      </section>
-
-      <Separator />
-
-      <section id="experience" className="experience-section anchor-target">
-        <SectionIntro
-          index="02"
-          eyebrow="PROFESSIONAL EXPERIENCE"
-          title="Опыт работы"
-          description="Самые содержательные проекты — сначала. Остальные задачи можно раскрыть по необходимости."
-        />
-
-        <div className="experience-list">
-          <Card className="experience-card experience-card-featured">
-            <CardHeader className="experience-card-header">
-              <div className="company-heading">
-                <CompanyLogo kind="myoffice" compact />
-                <div className="company-heading-copy">
-                  <CardDescription>Frontend-разработчик · МойОфис / Mailion</CardDescription>
+            <section id="experience" className="cv-section cv-experience-section">
+              <SectionHeading
+                code="02"
+                eyebrow="PROFESSIONAL EXPERIENCE"
+                title="Опыт работы"
+                description="От собственных продуктов до крупных корпоративных систем. Раскрой карточку, чтобы увидеть задачи и результаты."
+              />
+              <div className="cv-experience-toolbar">
+                <div className="eu-seg" role="radiogroup" aria-label="Фильтр опыта">
+                  <button className="eu-seg-item" type="button" role="radio" aria-checked={experienceFilter === "all"} data-selected={experienceFilter === "all" ? "" : undefined} onClick={() => setExperienceFilter("all")}>ALL EXPERIENCE</button>
+                  <button className="eu-seg-item" type="button" role="radio" aria-checked={experienceFilter === "personal"} data-selected={experienceFilter === "personal" ? "" : undefined} onClick={() => setExperienceFilter("personal")}>PERSONAL</button>
+                  <button className="eu-seg-item" type="button" role="radio" aria-checked={experienceFilter === "commercial"} data-selected={experienceFilter === "commercial" ? "" : undefined} onClick={() => setExperienceFilter("commercial")}>COMMERCIAL</button>
                 </div>
-              </div>
-              <div className="experience-meta">
-                <Badge variant="secondary">4 года 9 месяцев</Badge>
-                <span>Апр 2021 — Дек 2025</span>
-              </div>
-            </CardHeader>
-            <CardContent className="experience-card-content">
-              <p className="company-summary">
-                Работал в двух продуктовых направлениях — офисном пакете
-                МойОфис и корпоративном почтовом клиенте Mailion. Разработка
-                новых возможностей, рефакторинг, code review и планирование спринтов.
-              </p>
-
-              <div className="highlights-grid">
-                <Highlight tag="С НУЛЯ" title="Модуль «Контакты»" icon={FileCode2}>
-                  Создал модуль с группами контактов, поиском, фильтрацией,
-                  пагинацией, карточками записей и Drag & Drop. Интегрировал
-                  его с Почтой и Календарём, затем перевёл на TypeScript и FSD.
-                </Highlight>
-                <Highlight tag="СЛОЖНАЯ ИНТЕГРАЦИЯ" title="Mailion — HTML-письма" icon={Code2}>
-                  Реализовал безопасное отображение стилизованных HTML-писем
-                  внешних отправителей: изоляция в ShadowRoot, загрузка внешних
-                  стилей и санитайзинг содержимого.
-                </Highlight>
+                <span className="cv-filter-count">{visibleExperience.length} RECORDS</span>
               </div>
 
-              <MoreDetails title="Ещё задачи в МойОфис и Mailion">
-                <ul>
-                  <li>Редизайн списков писем для трёх режимов отображения; обновление сниппетов, диалогов, быстрых действий и алертов.</li>
-                  <li>Доработка редактора Lexical: цитирование, списки и редактирование стилизованного текста.</li>
-                  <li>В модуле «Почта» добавил создание контакта из письма, открытие нового письма в отдельном окне и поддержку внешних и внутренних ящиков.</li>
-                  <li>В Mailion Legacy на Polymer.js устранял дефекты от minor до blocker в нескольких релизах подряд для ключевых корпоративных заказчиков.</li>
-                  <li>Исправлял ошибки и улучшал покрытие переводами через Weblate.</li>
-                </ul>
-              </MoreDetails>
-
-              <div className="tech-row">
-                <span>STACK</span>
-                <p>React · TypeScript · JavaScript · Redux · Zustand · SCSS · FSD · Webpack · Polymer.js</p>
+              <div className="cv-timeline">
+                {visibleExperience.map((item) => <ExperienceCard item={item} key={item.id} />)}
               </div>
-            </CardContent>
-          </Card>
+            </section>
 
-          <Card className="experience-card">
-            <CardHeader className="experience-card-header">
-              <div className="company-heading">
-                <CompanyLogo kind="roistat" compact />
-                <div className="company-heading-copy">
-                  <CardDescription>Frontend-разработчик · сервис управления задачами</CardDescription>
+            <section id="profile" className="cv-section cv-profile-section">
+              <SectionHeading
+                code="03"
+                eyebrow="PROFILE / BACKGROUND"
+                title="Обо мне"
+                description="Фокус — инженерная культура, самостоятельность и качественная реализация сложных сценариев."
+              />
+              <div className="cv-profile-grid">
+                <article className="cv-profile-card cv-about-card">
+                  <div className="cv-profile-card-head"><Cpu size={18} /><span className="cv-micro-label">ENGINEERING APPROACH</span></div>
+                  <h3>От интерфейса до архитектуры</h3>
+                  <p>Middle+ Frontend-разработчик с 6+ годами коммерческого опыта. Специализируюсь на сложных веб-приложениях на React и TypeScript. Работал над продуктами МойОфис, Mailion и Ozon; создавал модули с нуля, проектировал FSD-архитектуру и поддерживал legacy на Polymer.js.</p>
+                  <p>Участвую в code review, декомпозиции задач и планировании спринтов. Провожу research новых возможностей, описываю HLD и LLD документацию. Есть опыт с Node.js, Next.js и backend-разработкой.</p>
+                  <div className="cv-principles">
+                    <span><Check size={14} /> Code review</span>
+                    <span><Check size={14} /> Research</span>
+                    <span><Check size={14} /> HLD / LLD</span>
+                    <span><Check size={14} /> Agile / Scrum / Kanban</span>
+                  </div>
+                </article>
+
+                <article className="cv-profile-card">
+                  <div className="cv-profile-card-head"><Globe2 size={18} /><span className="cv-micro-label">EDUCATION & LANGUAGES</span></div>
+                  <h3>Образование и языки</h3>
+                  <div className="cv-education">
+                    <span className="cv-micro-label">2009 / СРЕДНЕЕ СПЕЦИАЛЬНОЕ</span>
+                    <strong>Московский государственный колледж информационных технологий</strong>
+                    <p>Вычислительные машины, комплексы, системы и сети. Квалификация — техник.</p>
+                  </div>
+                  <div className="cv-language-row">
+                    <span>Русский</span>
+                    <strong>Родной</strong>
+                  </div>
+                  <div className="cv-language-row">
+                    <span>Английский</span>
+                    <strong>B2 · Upper-Intermediate</strong>
+                  </div>
+                </article>
+
+                <article className="cv-profile-card cv-ai-card">
+                  <div className="cv-profile-card-head"><Sparkles size={18} /><span className="cv-micro-label">AI TOOLING</span></div>
+                  <h3>AI-assisted development</h3>
+                  <p>Использую AI-инструменты в исследовании, разработке и работе с контекстом проекта.</p>
+                  <div className="cv-inline-tags">
+                    {["GitHub Copilot", "Claude Code", "Qwen", "Codex", "RAG", "DSPy"].map((tool) => <span className="eu-badge" key={tool}>{tool}</span>)}
+                  </div>
+                </article>
+              </div>
+            </section>
+
+            <section id="contact" className="cv-contact-section">
+              <div className="cv-contact-heading">
+                <div>
+                  <p className="cv-eyebrow">COMMUNICATION CHANNELS</p>
+                  <h2>Открыт к предложениям</h2>
+                  <p>Предпочитаемый способ связи — email. Также доступен в Telegram.</p>
                 </div>
+                <button type="button" className="eu-btn" data-variant="primary" onClick={copyEmail}>
+                  {copied ? <Check size={15} /> : <Copy size={15} />}
+                  {copied ? "COPIED" : "COPY EMAIL"}
+                </button>
               </div>
-              <div className="experience-meta">
-                <Badge variant="secondary">2 месяца</Badge>
-                <span>Фев 2021 — Мар 2021</span>
+              <div className="cv-contact-grid">
+                <ContactTile href="mailto:i@evmenof.ru" label="EMAIL / PREFERRED" value="i@evmenof.ru" icon={Mail} />
+                <ContactTile href="https://t.me/AG_Evmenov" label="TELEGRAM" value="@AG_Evmenov" icon={Send} external />
+                <ContactTile href="tel:+79917711183" label="PHONE" value="+7 (991) 771-11-83" icon={Phone} />
+                <ContactTile href="https://set.ki/account/D5ZvvPA" label="SETKA" value="Professional profile" icon={Globe2} external />
               </div>
-            </CardHeader>
-            <CardContent className="experience-card-content">
-              <p className="company-summary">
-                Дорабатывал Vue-компоненты сервиса управления персоналом и
-                задачами: улучшал сортировку, редактор задач и интерфейсы
-                рабочих досок. Выполнил более 30 дополнительных правок и багфиксов.
-              </p>
-              <MoreDetails title="Что именно сделал">
-                <ul>
-                  <li>Добавил сортировки задач по срочности, количеству попаданий в прошлые планы и ручному порядку.</li>
-                  <li>Доработал редактор задач: иконки, информационные попапы, скрытие и раскрытие необязательных полей, анимации прокрутки.</li>
-                  <li>Создал компонент отображения участников рабочих досок по уровням доступа.</li>
-                </ul>
-              </MoreDetails>
-              <div className="tech-row">
-                <span>STACK</span>
-                <p>Vue.js · JavaScript · CSS</p>
-              </div>
-            </CardContent>
-          </Card>
+            </section>
 
-          <Card className="experience-card">
-            <CardHeader className="experience-card-header">
-              <div className="company-heading">
-                <CompanyLogo kind="ozon" compact />
-                <div className="company-heading-copy">
-                  <CardDescription>Младший разработчик информационных систем</CardDescription>
-                </div>
-              </div>
-              <div className="experience-meta">
-                <Badge variant="secondary">1 год 1 месяц</Badge>
-                <span>Дек 2019 — Дек 2020</span>
-              </div>
-            </CardHeader>
-            <CardContent className="experience-card-content">
-              <p className="company-summary">
-                Разрабатывал внутренние инструменты для мониторинга цен и
-                конкурентной разведки — frontend-панель, Chrome-плагин и
-                Python-парсеры.
-              </p>
-              <div className="ozon-metrics" aria-label="Результаты работы">
-                <div className="ozon-metric">
-                  <strong>80</strong>
-                  <span>парсеров конкурентов разработал и модернизировал — около трети репозитория</span>
-                </div>
-                <div className="ozon-metric">
-                  <strong>№ 2</strong>
-                  <span>по объёму вклада в репозиторий среди команды</span>
-                </div>
-              </div>
-              <MoreDetails title="Frontend и backend задачи">
-                <ul>
-                  <li>Провёл рефакторинг панели администратора на React; создал интерфейс управления ценами и блокировками конкурентов с поиском по ссылкам.</li>
-                  <li>Реализовал ProtectedRoute с системой ролей и проверкой прав доступа.</li>
-                  <li>Полностью рефакторил внутренний Chrome-плагин для ценообразования: миграция на React, оптимизация и вёрстка.</li>
-                  <li>Существенно уменьшил размер плагина без потери функциональности и повысил информативность UI.</li>
-                  <li>Повысил полноту и точность данных парсеров, участвовал в дежурных сменах поддержки production-системы.</li>
-                </ul>
-              </MoreDetails>
-              <div className="tech-row">
-                <span>STACK</span>
-                <p>React · JavaScript ES6+ · Python 3.8 · SQL · HTML5 · Less · Git</p>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </section>
+            <footer className="cv-footer">
+              <a href="#overview" className="cv-footer-brand">AE<span>.</span></a>
+              <span>Александр Евменов · CV / PORTFOLIO</span>
+              <span>UPDATED · 13 DEC 2026</span>
+              <a href="#overview" className="cv-back-top">BACK TO TOP <ArrowUpRight size={13} /></a>
+            </footer>
+          </main>
+          {toast && (
+            <div className="cv-toast" role="status">
+              <span className="cv-live-dot" />{toast}
+              <button type="button" aria-label="Закрыть уведомление" onClick={() => setToast("")}>×</button>
+            </div>
+          )}
+        </EvaThemeProvider>
+      </div>
+    </div>
+  );
+}
 
-      <Separator />
-
-      <section id="background" className="background-section anchor-target">
-        <SectionIntro
-          index="03"
-          eyebrow="ABOUT & BACKGROUND"
-          title="Дополнительно"
-        />
-
-        <div className="background-grid">
-          <Card className="background-card">
-            <CardHeader>
-              <CardTitle>Как работаю</CardTitle>
-              <CardDescription>Включаюсь не только в реализацию, но и в проработку решения.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ul className="background-list">
-                <li><Check aria-hidden="true" /> Code review и командная разработка</li>
-                <li><Check aria-hidden="true" /> Декомпозиция задач и планирование спринтов</li>
-                <li><Check aria-hidden="true" /> Research новых фичей</li>
-                <li><Check aria-hidden="true" /> HLD / LLD документация</li>
-                <li><Check aria-hidden="true" /> Agile · Scrum · Kanban</li>
-              </ul>
-            </CardContent>
-          </Card>
-
-          <Card className="background-card">
-            <CardHeader>
-              <CardTitle>Образование и языки</CardTitle>
-              <CardDescription>Московский государственный колледж информационных технологий.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="education-line">
-                <strong>МГКИТ</strong>
-                <span>2009 · Среднее специальное</span>
-                <p>Вычислительные машины, комплексы, системы и сети. Квалификация — техник.</p>
-              </div>
-              <Separator />
-              <div className="language-list">
-                <div><Globe2 aria-hidden="true" /><span>Русский</span><strong>Родной</strong></div>
-                <div><Globe2 aria-hidden="true" /><span>Английский</span><strong>B2 · Upper-Intermediate</strong></div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </section>
-
-      <footer className="site-footer">
-        <a href="#top" className="footer-brand">AE<span>.</span></a>
-        <p>Александр Евменов · Frontend Engineer</p>
-        <a href="#top" className="footer-top">НАВЕРХ <ArrowRight aria-hidden="true" /></a>
-      </footer>
-    </main>
-  )
+export default function Page() {
+  return <AppShell />;
 }
