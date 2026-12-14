@@ -323,6 +323,23 @@
   line-height: 1.35;
 }
 
+.pdf-personal-points {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.5mm;
+  margin: 0 0 2.5mm;
+  padding: 0;
+  list-style: none;
+}
+
+.pdf-personal-points li {
+  border-left: 1.3px solid #a91f34;
+  padding-left: 1.6mm;
+  color: #56646e;
+  font-size: 6.3pt;
+  line-height: 1.3;
+}
+
 .pdf-project-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
