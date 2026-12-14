@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import {
   ArrowDown,
   ArrowUpRight,
@@ -407,9 +408,9 @@ function AppShell() {
               <a href="#profile">PROFILE</a>
             </nav>
             <div className="cv-top-actions">
-              <button type="button" className="eu-btn" data-variant="primary" onClick={() => window.print()}>
+              <Link href="/pdf/" className="eu-btn" data-variant="primary" aria-label="Открыть PDF-версию резюме">
                 <Printer size={15} /> PDF
-              </button>
+              </Link>
             </div>
           </div>
 
