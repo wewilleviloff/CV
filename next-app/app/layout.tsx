@@ -19,7 +19,8 @@ const geistMono = Geist_Mono({
 });
 
 const barlowCondensed = Barlow_Condensed({
-  subsets: ["latin", "cyrillic"],
+  // Barlow Condensed does not expose a Cyrillic subset in next/font/google.
+  subsets: ["latin"],
   weight: ["500", "700"],
   variable: "--font-barlow-condensed",
 });
@@ -31,7 +32,8 @@ const shareTechMono = Share_Tech_Mono({
 });
 
 const archivo = Archivo({
-  subsets: ["latin", "cyrillic"],
+  // Archivo does not expose a Cyrillic subset in next/font/google.
+  subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-archivo",
 });
